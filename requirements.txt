@@ -1,0 +1,7 @@
+matplotlib
+pandas
+geopandas
+ipykernel
+xarray
+cartopy
+shapely
