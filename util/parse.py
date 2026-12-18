@@ -4,9 +4,20 @@ import pandas as pd
 import geopandas as gpd
 from shapely.geometry import LineString
 
+IBTRAC_DIR = "other_data"
 FORECAST_DIR = "forecast"
 TRACK_FILE_NAME = "ECMWF_TC_tracks.h5"
 WGS84 = 4326
+
+def get_ibtracs(basin, sid):
+
+    file_name = f"ibtracs.{basin}.list.v04r01.csv"
+    track_path = os.path.join(IBTRAC_DIR, f"ibtracs.{basin}.list.v04r01.csv")
+    assert os.path.exists(track_path), f"Could not find IBTrACS CSV in {IBTRAC_DIR}; Download here: https://www.ncei.noaa.gov/products/international-best-track-archive"
+
+    ibtracs = pd.read_csv(track_path)
+    ibtrac = ibtracs[ibtracs.SID == sid].copy()
+    return ibtrac
 
 def get_ensemble_tracks(date, storm):
     # Load HDF5 file

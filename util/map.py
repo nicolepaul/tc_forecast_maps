@@ -3,6 +3,7 @@
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
+from matplotlib.lines import Line2D
 import cartopy.crs as ccrs
 import cartopy.io.shapereader as shpreader
 from shapely.ops import unary_union
@@ -234,9 +235,20 @@ def plot_ensemble_tracks(
                 path_effects=[pe.withStroke(linewidth=2, foreground="white")])
 
     # Ensemble tracks (add_geometries also handles MultiLineStrings)
-    ax.add_geometries(list(tracks.geometry), crs=proj, facecolor="none",
+    ax.add_geometries(list(tracks.geometry), crs=proj, facecolor="none", 
                       edgecolor=track_color, linewidth=track_linewidth,
                       alpha=track_alpha, zorder=3)
+
+    # Add proxy artist for legend
+    ax.add_artist(
+        Line2D(
+            [], [],
+            color=track_color,
+            linewidth=track_linewidth,
+            alpha=track_alpha,
+            label="Forecast tracks (ECMWF)"
+        )
+    )
 
     if savepath is not None:
         fig.savefig(savepath, dpi=dpi, bbox_inches="tight")
@@ -251,7 +263,6 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator
 def plot_impact_histogram(
     values,
     idmc_grid,
-    n_ensemble,
     ax=None,
     xlabel="Internal displacements",
     ylabel="Number of ensemble events",
@@ -291,6 +302,7 @@ def plot_impact_histogram(
         _, ax = plt.subplots()
 
     values = values.dropna()
+    n_ensemble = values.shape[0]
 
     # Histogram
     ax.hist(
@@ -335,5 +347,28 @@ def plot_impact_histogram(
 
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+
+    return ax
+
+
+def add_observed_track(ibtrac, ax, track_width=TRACK_LINEWIDTH+0.2, legend_loc="best"):
+
+    ax.plot(
+        ibtrac.LON,
+        ibtrac.LAT,
+        transform=ccrs.PlateCarree(),
+        color="#212121",
+        linewidth=1.,
+        linestyle="-",
+        zorder=10,
+    )
+
+    handles, labels = ax.get_legend_handles_labels()
+
+    handles.append(
+        Line2D([0], [0], color="#212121", linewidth=track_width, label="Observed track (IBTrACS)")
+    )
+
+    ax.legend(handles=handles, loc=legend_loc)
 
     return ax
