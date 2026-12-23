@@ -1,33 +1,34 @@
 """Utility for mapping tropical cyclone ensemble tracks around a country of interest."""
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
-import matplotlib.patheffects as pe
-from matplotlib.lines import Line2D
-import cartopy.crs as ccrs
-import cartopy.io.shapereader as shpreader
+
 from shapely.ops import unary_union
 from shapely.geometry import box
 
+from matplotlib.ticker import FuncFormatter, MaxNLocator
+import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+from matplotlib.lines import Line2D
+
+import cartopy.crs as ccrs
+import cartopy.io.shapereader as shpreader
+
 WGS84 = 4326
 
-# ---------------------------------------------------------------
-# Styling constants
-# ---------------------------------------------------------------
-WATER_COLOR = "#DCE6F4"         # pale blue, lighter than the probabilistic panel fill
-LAND_COLOR = "#EDEDED"          # neutral gray, like the shared exposure/vulnerability panels
-ISO3_COLOR = "#FFFFFF"          # country of interest
-BORDER_COLOR = "#8C8C8C"        # mid gray adm0 outlines
+WATER_COLOR = "#DCE6F4"
+LAND_COLOR = "#EDEDED"
+ISO3_COLOR = "#FFFFFF" 
+BORDER_COLOR = "#8C8C8C"
 ISO3_BORDER_COLOR = "dimgray"
-ADM1_COLOR = "#A6A6A6"          # light gray dashed adm1 lines
+ADM1_COLOR = "#A6A6A6"
 ISO3_LINEWIDTH = 1.
-TRACK_COLOR = "#B5413E"         # brick red, matches the event-specific outline
+TRACK_COLOR = "#B5413E"
 TRACK_LINEWIDTH = 0.8
 TRACK_ALPHA = 0.55
 LABEL_COLOR = ISO3_BORDER_COLOR
 LABEL_PAD = 0.01
 COUNTRY_LABEL_SIZE = 9
-COUNTRY_LABEL_MIN_AREA = 0.01   # skip countries covering less than 1% of the frame
+COUNTRY_LABEL_MIN_AREA = 0.01
 N_LABELS = 5
 
 def _read_clean(path):
@@ -59,31 +60,6 @@ def plot_ensemble_tracks(
     savepath=None,
     dpi=300,
 ):
-    """
-    Plot ensemble tracks over adm0 land boundaries, centred on a country of interest.
-
-    Parameters
-    ----------
-    ensemble_tracks : GeoDataFrame
-        One (Multi)LineString per ensemble member, with a valid CRS.
-    iso3 : str
-        ISO3 alpha code of the country of interest (Natural Earth ADM0_A3, e.g. "BHS").
-    influence_km : float
-        Track segments within this distance of the country help set the map extent.
-    pad : float
-        Fractional padding around the (square) extent.
-    n_labels : int
-        Maximum number of populated places to label in the country of interest.
-    savepath : str or None
-        If given, the figure is saved to this path.
-
-    Styling defaults come from the module-level constants (WATER_COLOR, etc.)
-    and can be overridden per call with the matching lowercase keyword.
-
-    Returns
-    -------
-    fig, ax : the matplotlib Figure and the cartopy GeoAxes
-    """
     ne = lambda cat, name: shpreader.natural_earth(
         resolution="10m", category=cat, name=name)
 
@@ -256,9 +232,6 @@ def plot_ensemble_tracks(
     return fig, ax
 
 
-import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter, MaxNLocator
-
 
 def plot_impact_histogram(
     values,
@@ -271,32 +244,6 @@ def plot_impact_histogram(
     color=TRACK_COLOR,
     reported_color="#212121",
 ):
-    """
-    Plot an ensemble impact histogram with modelled and reported estimates.
-
-    Parameters
-    ----------
-    values : array-like
-        Ensemble impact estimates.
-    idmc_grid : float
-        Reported IDMC displacement estimate.
-    n_ensemble : int
-        Number of ensemble events.
-    ax : matplotlib.axes.Axes, optional
-        Existing axes to plot on. Creates new axes if None.
-    xlabel, ylabel : str
-        Axis labels.
-    bins : str or int
-        Histogram bin specification.
-    alpha : float
-        Histogram transparency.
-    nbins : int
-        Maximum number of major x-axis ticks.
-    color : str
-        Histogram and modelled estimate color.
-    reported_color : str
-        Reported estimate line color.
-    """
 
     if ax is None:
         _, ax = plt.subplots()

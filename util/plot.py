@@ -17,7 +17,7 @@ def plot_config(theme=None):
     colors = None
     if not theme:
         print("Using default theme")
-        colors = matplotlib.cycler(  # type: ignore
+        colors = matplotlib.cycler(
             "color",
             [
                 "44aa98",
@@ -54,13 +54,13 @@ def plot_config(theme=None):
         colors = matplotlib.cycler(
             "color",
             [
-                "#A94F4B",  # Event-specific: brick red
-                "#397FC5",  # Probabilistic: blue
-                "#168F7F",  # Index-based: teal
-                "#D98B84",  # Light red
-                "#83ACD8",  # Light blue
-                "#75BDB0",  # Light teal
-                "#888888",  # Neutral gray
+                "#A94F4B",
+                "#397FC5",
+                "#168F7F",
+                "#D98B84",
+                "#83ACD8",
+                "#75BDB0",
+                "#888888",
             ],
         )
     else:
